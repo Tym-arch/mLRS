@@ -1070,6 +1070,10 @@ bool doEEPROMwrite;
 
 #ifdef SETUP_FORCE_COMMON_CONF
     setup_clear(); // force default
+#elif defined SETUP_FORCE_COMMON_CONF_ONCE
+    if (Setup.Version != VERSION) {
+        setup_clear(); // force default once, will not force again until VERSION is changed
+    }
 #endif
 
     doEEPROMwrite = false;
