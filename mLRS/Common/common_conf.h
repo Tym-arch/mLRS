@@ -38,6 +38,10 @@
 // un-comment to force setup to the below defines, else setup is taken from EEPROM
 //#define SETUP_FORCE_COMMON_CONF
 
+// un-comment to force setup to the below defines once after a new firmware is flashed,
+// then allow normal parameter changes/saves on subsequent boots
+//#define SETUP_FORCE_COMMON_CONF_ONCE
+
 
 #define CPOWER                          RFPOWER_DEFAULT
 //#define CPOWER                          0 // 0: minimum power, 255: maximum power

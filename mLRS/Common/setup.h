@@ -553,7 +553,12 @@ void setup_sanitize_config(uint8_t config_id)
     Setup.Rx.__spare1 = 0xFF;
     Setup.Rx.__spare2 = 0xFF;
 
+#ifdef SETUP_FORCE_COMMON_CONF_ONCE
+    // preserve spare[0] which holds the force-once flag, reset remaining spares
+    for (uint8_t n = 1; n < sizeof(Setup.spare)/sizeof(Setup.spare[0]); n++) Setup.spare[n] = 0xFF;
+#else
     for (uint8_t n = 0; n < sizeof(Setup.spare)/sizeof(Setup.spare[0]); n++) Setup.spare[n] = 0xFF;
+#endif
     for (uint8_t n = 0; n < sizeof(Setup.Common[config_id].spare)/sizeof(Setup.Common[config_id].spare[0]); n++) Setup.Common[config_id].spare[n] = 0xFF;
     for (uint8_t n = 0; n < sizeof(Setup.Tx[config_id].spare)/sizeof(Setup.Tx[config_id].spare[0]); n++) Setup.Tx[config_id].spare[n] = 0xFF;
     for (uint8_t n = 0; n < sizeof(Setup.Rx.spare)/sizeof(Setup.Rx.spare[0]); n++) Setup.Rx.spare[n] = 0xFF;
@@ -1070,6 +1075,12 @@ bool doEEPROMwrite;
 
 #ifdef SETUP_FORCE_COMMON_CONF
     setup_clear(); // force default
+#elif defined SETUP_FORCE_COMMON_CONF_ONCE
+    #define SETUP_FORCE_ONCE_MAGIC  0x5A
+    if (Setup.spare[0] != SETUP_FORCE_ONCE_MAGIC) {
+        setup_clear(); // force default
+        Setup.spare[0] = SETUP_FORCE_ONCE_MAGIC; // mark as done, will not force again
+    }
 #endif
 
     doEEPROMwrite = false;
